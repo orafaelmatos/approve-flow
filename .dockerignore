@@ -1,0 +1,17 @@
+node_modules
+**/node_modules
+.next
+**/.next
+.vite
+**/.vite
+dist
+build
+coverage
+*.log
+*.tsbuildinfo
+.DS_Store
+.git
+.github
+.agents
+.codex
+

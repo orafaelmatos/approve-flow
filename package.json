@@ -1,0 +1,19 @@
+{
+  "name": "procureflow",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "packages/shared"
+  ],
+  "devDependencies": {
+    "next": "15.1.4"
+  },
+  "scripts": {
+    "dev:web": "npm --workspace @procureflow/web run dev",
+    "build:web": "npm --workspace @procureflow/web run build",
+    "lint:web": "npm --workspace @procureflow/web run lint",
+    "test:web": "npm --workspace @procureflow/web run test",
+    "typecheck:web": "npm --workspace @procureflow/web run typecheck",
+    "docker:up": "docker compose up --build"
+  }
+}

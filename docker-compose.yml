@@ -1,0 +1,73 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: procureflow-postgres
+    environment:
+      POSTGRES_DB: procureflow
+      POSTGRES_USER: procureflow
+      POSTGRES_PASSWORD: procureflow
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U procureflow -d procureflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - procureflow
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: procureflow-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      API_ENVIRONMENT: development
+      API_DATABASE_URL: postgresql+asyncpg://procureflow:procureflow@postgres:5432/procureflow
+      API_SYNC_DATABASE_URL: postgresql://procureflow:procureflow@postgres:5432/procureflow
+      API_SECRET_KEY: DemoProcureFlowSecret
+      API_CORS_ORIGINS: '["http://localhost:3000"]'
+      API_AUTH_PROVIDER: local
+      API_SAP_MODE: mock
+      API_SEED_DEMO_DATA: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8000/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "8000:8000"
+    networks:
+      - procureflow
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: procureflow-web
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/login >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "3000:3000"
+    networks:
+      - procureflow
+
+volumes:
+  postgres-data:
+
+networks:
+  procureflow:
+    driver: bridge
